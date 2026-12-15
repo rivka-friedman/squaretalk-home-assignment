@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react';
 import { apiRequest } from '../../api';
+import EditContactForm from './EditContactForm';
 
 interface Interaction {
     id: number;
@@ -32,10 +33,14 @@ export default function ContactDetails({
     const [error, setError] = useState<string | null>(null);
     const [deleting, setDeleting] = useState(false);
     const [deleteError, setDeleteError] = useState<string | null>(null);
+    const [isEditing, setIsEditing] = useState(false);
+    const [refresh, setRefresh] = useState(0);
 
     useEffect(() => {
         async function loadContact() {
             try {
+                setError(null);
+
                 const data = await apiRequest<Contact>(
                     `/contacts/${contactId}`
                 );
@@ -53,7 +58,7 @@ export default function ContactDetails({
         }
 
         loadContact();
-    }, [contactId]);
+    }, [contactId, refresh]);
 
     async function handleDelete() {
         const confirmed = window.confirm(
@@ -83,20 +88,35 @@ export default function ContactDetails({
     }
 
     if (loading) return <p>Loading contact...</p>;
-
     if (error) return <p>Error: {error}</p>;
-
     if (!contact) return <p>Contact not found.</p>;
+
+    if (isEditing) {
+        return (
+            <EditContactForm
+                contactId={contactId}
+                onCancel={() => setIsEditing(false)}
+                onUpdated={() => {
+                    setIsEditing(false);
+                    setLoading(true);
+                    setRefresh((value) => value + 1);
+                }}
+            />
+        );
+    }
 
     return (
         <div>
             <button onClick={onBack}>Back</button>
 
             <h1>{contact.name}</h1>
-
             <p>Email: {contact.email}</p>
             <p>Phone: {contact.phone || 'N/A'}</p>
             <p>Company: {contact.company || 'N/A'}</p>
+
+            <button onClick={() => setIsEditing(true)}>
+                Edit Contact
+            </button>
 
             <button onClick={handleDelete} disabled={deleting}>
                 {deleting ? 'Deleting...' : 'Delete Contact'}
@@ -114,7 +134,9 @@ export default function ContactDetails({
                         <li key={interaction.id}>
                             <strong>{interaction.type}</strong>
                             {' - '}
-                            {new Date(interaction.timestamp).toLocaleString()}
+                            {new Date(
+                                interaction.timestamp
+                            ).toLocaleString()}
                             {interaction.note && (
                                 <p>{interaction.note}</p>
                             )}
