@@ -8,7 +8,8 @@ interface ContactsListProps {
     onAddContact: () => void;
 }
 
-export default function ContactsList({ onAddContact }: ContactsListProps) {    const dispatch = useAppDispatch();
+export default function ContactsList({ onAddContact }: ContactsListProps) {
+    const dispatch = useAppDispatch();
 
     const {
         items,
@@ -46,7 +47,14 @@ export default function ContactsList({ onAddContact }: ContactsListProps) {    c
         return (
             <ContactDetails
                 contactId={selectedContactId}
-                onBack={() => setSelectedContactId(null)}
+                onBack={() => {
+                    setSelectedContactId(null);
+                    dispatch(fetchContacts({
+                        page,
+                        search: appliedSearch,
+                        company: appliedCompany,
+                    }));
+                }}
             />
         );
     }
@@ -56,6 +64,7 @@ export default function ContactsList({ onAddContact }: ContactsListProps) {    c
             <h1>Contacts</h1>
 
             <button onClick={onAddContact}>Add Contact</button>
+
             <form onSubmit={handleSearch}>
                 <div>
                     <label htmlFor="search">Search</label>
@@ -102,8 +111,6 @@ export default function ContactsList({ onAddContact }: ContactsListProps) {    c
                                     {' - '}
                                     {contact.company || 'No company'}
                                 </li>
-
-
                             ))}
                         </ul>
                     )}
@@ -126,7 +133,6 @@ export default function ContactsList({ onAddContact }: ContactsListProps) {    c
                         >
                             Next
                         </button>
-
                     </div>
                 </>
             )}

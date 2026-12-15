@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { apiRequest } from '../../api';
 
@@ -29,6 +30,8 @@ export default function ContactDetails({
     const [contact, setContact] = useState<Contact | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [deleting, setDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
 
     useEffect(() => {
         async function loadContact() {
@@ -52,6 +55,33 @@ export default function ContactDetails({
         loadContact();
     }, [contactId]);
 
+    async function handleDelete() {
+        const confirmed = window.confirm(
+            `Are you sure you want to delete ${contact?.name}?`
+        );
+
+        if (!confirmed) return;
+
+        setDeleting(true);
+        setDeleteError(null);
+
+        try {
+            await apiRequest(`/contacts/${contactId}`, {
+                method: 'DELETE',
+            });
+
+            onBack();
+        } catch (err) {
+            setDeleteError(
+                err instanceof Error
+                    ? err.message
+                    : 'Failed to delete contact'
+            );
+        } finally {
+            setDeleting(false);
+        }
+    }
+
     if (loading) return <p>Loading contact...</p>;
 
     if (error) return <p>Error: {error}</p>;
@@ -67,6 +97,12 @@ export default function ContactDetails({
             <p>Email: {contact.email}</p>
             <p>Phone: {contact.phone || 'N/A'}</p>
             <p>Company: {contact.company || 'N/A'}</p>
+
+            <button onClick={handleDelete} disabled={deleting}>
+                {deleting ? 'Deleting...' : 'Delete Contact'}
+            </button>
+
+            {deleteError && <p role="alert">{deleteError}</p>}
 
             <h2>Recent Interactions</h2>
 
