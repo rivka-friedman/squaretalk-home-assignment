@@ -39,8 +39,6 @@ Initialize the database with sample data:
 docker compose exec backend php artisan db:seed --force
 ```
 
-The database migrations run automatically when the backend starts.
-
 ### Access the application
 
 - **Frontend:** http://localhost:5173
